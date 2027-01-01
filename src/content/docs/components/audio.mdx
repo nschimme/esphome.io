@@ -27,6 +27,7 @@ Enabling codecs through this component is **additive**: it cannot disable a code
 # Example configuration entry
 audio:
   codecs:
+    aac:
     flac:
     mp3:
     opus:
@@ -37,6 +38,20 @@ audio:
 
 - **codecs** (*Optional*, mapping): A mapping that enables and configures individual audio codecs. Each codec key may
   be left empty to enable the codec with default settings, or populated with the per-codec options described below.
+
+  - **aac** (*Optional*, mapping): Enable decoding of AAC audio in ADTS streams (AAC-LC and HE-AAC; HE-AAC v2
+    plays in mono unless `ps` is enabled).
+    5.1 streams are mixed down to stereo. MP4 and M4A files are not supported. This codec is not enabled by
+    `format: NONE`. Its working memory is allocated in PSRAM when available.
+
+    - **sbr** (*Optional*, boolean): Decode HE-AAC, which uses spectral band replication. Defaults to `true`. Set it to
+      `false` to build an AAC-LC only decoder. HE-AAC streams still play, but only their core
+      layer, at half the sample rate (for example 22.05 kHz for a 44.1 kHz stream).
+
+    - **ps** (*Optional*, boolean): Decode the parametric stereo that HE-AAC v2 adds. Defaults to `false`. Requires `sbr`.
+      Without it, HE-AAC v2 streams still play, as HE-AAC in mono.
+
+    An AAC-LC only decoder (`sbr: false`) saves about 36 KB of flash on an ESP32-S3, and `ps: true` adds about 20 KB.
 
   - **flac** (*Optional*, mapping): Enable and configure the [FLAC](https://github.com/esphome-libs/micro-flac)
     decoder.
@@ -97,6 +112,7 @@ playback and lower overall CPU usage.
 ```yaml
 audio:
   codecs:
+    aac:
     flac:
       buffer_memory: internal
     mp3:
